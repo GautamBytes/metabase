@@ -171,15 +171,22 @@
        (remove empty?)
        (mapv vec)))
 
+           maybe-complete (if (last-word-complete? tokens) complete-last-word identity)]
+       (->> tokens
+            (partition-by #{"or"})
+            (remove #(= (first %) "or"))
+
 (defn to-tsquery-expr
   "Given the user input, construct a query in the Postgres tsvector query language."
   [input]
   (str
    (when input
      (let [trimmed        (str/trim input)
-           complete?      (not (str/ends-with? trimmed "\""))
+           tokens         (->> (str/replace trimmed "\\" "\\\\")
+                               split-preserving-quotes
+                               (remove str/blank?))
            ;; TODO also only complete if the :context is appropriate
-           maybe-complete (if complete? complete-last-word identity)]
+           maybe-complete (if (last-word-complete? tokens) complete-last-word identity)]
        (->> (str/replace trimmed "\\" "\\\\")
             search-clauses
             (map process-clause)
