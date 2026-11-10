@@ -302,7 +302,8 @@
                           (ctx-fn context))
         content         (prompts/build-system-message-content
                          profile
-                         profile-context
+                         (merge {:unavailable_tools (not-empty (:unavailable-tools profile))}
+                                profile-context)
                          tools
                          (:capabilities context))]
     {:role    "system"
