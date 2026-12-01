@@ -13,6 +13,7 @@ import {
   OPEN_CHART_SETTINGS,
   QUERY_COMPLETED,
   QUERY_ERRORED,
+  RESET_UI_CONTROLS,
 } from "./actions";
 import { queryBuilderReducer } from "./reducer";
 
@@ -85,6 +86,23 @@ describe("queryBuilderReducer", () => {
       expect(nextState.queryStatus).toBe(state.queryStatus);
     }
   });
+
+  it.each([true, false])(
+    "preserves Summarize sidebar visibility (%s) when restoring question history",
+    (isShowingSummarySidebar) => {
+      const state = createMockQueryBuilderState({
+        uiControls: createMockQueryBuilderUIControlsState({
+          isShowingSummarySidebar,
+        }),
+      });
+
+      const nextState = queryBuilderReducer(state, { type: RESET_UI_CONTROLS });
+
+      expect(nextState.uiControls.isShowingSummarySidebar).toBe(
+        isShowingSummarySidebar,
+      );
+    },
+  );
 
   describe("OPEN_CHART_SETTINGS", () => {
     it("keeps the sidebar title when the open sidebar moves to another section", () => {
