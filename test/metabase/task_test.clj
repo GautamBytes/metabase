@@ -176,13 +176,13 @@
           go       (promise)]
       (mc/binding (task.impl/scheduler-handle) nil
                   (fn []
-                    (mt/with-dynamic-fn-redefs [qs/initialize                              (constantly quartz)
-                                                task.impl/set-jdbc-backend-properties!     (constantly nil)
-                                                task.impl/delete-jobs-with-no-class!       (constantly nil)
-                                                task.impl/reset-errored-triggers!          (constantly nil)
+                    (mt/with-dynamic-fn-redefs [qs/initialize                               (constantly quartz)
+                                                task.impl/set-jdbc-backend-properties!      (constantly nil)
+                                                task.impl/delete-unreadable-jobs!           (constantly nil)
+                                                task.impl/reset-errored-triggers!           (constantly nil)
                                                 task.impl/set-unreadable-triggers-to-error! (constantly nil)
-                                                task.impl/init-tasks!                      (constantly nil)
-                                                job-factory/add-to-scheduler               attach]
+                                                task.impl/init-tasks!                       (constantly nil)
+                                                job-factory/add-to-scheduler                attach]
                       (let [racers (mapv (fn [_] (future @go (task/init-scheduler!))) (range 4))]
                         (deliver go true)
                         (run! deref racers))
@@ -250,7 +250,7 @@
       ;; update the job class to a non-existent class
       (t2/update! (capitalize-if-mysql :qrtz_job_details) (capitalize-if-mysql :job_name) "metabase.task-test.job"
                   {(capitalize-if-mysql :job_class_name) "NOT_A_REAL_CLASS"})
-      ;; stop the scheduler then restart so [[task/delete-jobs-with-no-class!]] is triggered
+      ;; stop the scheduler then restart so [[task/delete-unreadable-jobs!]] is triggered
       (task/stop-scheduler!)
       (task/start-scheduler!)
       (testing "the job should be removed from the database when the scheduler starts"
@@ -320,7 +320,7 @@
     (try
       ;; the row is this test's own, and its trigger starts next week, so the scheduler never fires it
       (task/schedule-task! (moved-job) (trigger-that-starts-next-week))
-      (#'task.impl/delete-jobs-with-no-class!)
+      (#'task.impl/delete-unreadable-jobs!)
       (let [^JobDetail stored (qs/get-job (#'task/scheduler) (.getKey (moved-job)))
             ^Class job-class  (.getJobClass stored)
             runs-before       @moved-job-runs]
@@ -788,7 +788,7 @@
             (t2/update! (capitalize-if-mysql :qrtz_job_details) (capitalize-if-mysql :job_name) "metabase.task-test.job"
                         {(capitalize-if-mysql :job_data) stored-job-data}))
           (mt/with-log-messages-for-level [messages [metabase.task.impl :error]]
-            (#'task.impl/delete-jobs-with-no-class!)
+            (#'task.impl/delete-unreadable-jobs!)
             (is (=? {:kept?  false
                      :logged [#"Deleting Quartz job .*metabase\.task-test\.job: its job data holds a class .*"]}
                     {:kept?  (t2/exists? (capitalize-if-mysql :qrtz_job_details)
@@ -805,13 +805,13 @@
           record (fn [step] (fn [& _] (swap! calls conj step)))]
       (mc/binding (task.impl/scheduler-handle) nil
                   (fn []
-                    (mt/with-dynamic-fn-redefs [qs/initialize                              (constantly quartz)
-                                                task.impl/set-jdbc-backend-properties!     (constantly nil)
-                                                task.impl/delete-jobs-with-no-class!       (record :delete-jobs)
-                                                task.impl/reset-errored-triggers!          (record :reset-errored)
+                    (mt/with-dynamic-fn-redefs [qs/initialize                               (constantly quartz)
+                                                task.impl/set-jdbc-backend-properties!      (constantly nil)
+                                                task.impl/delete-unreadable-jobs!           (record :delete-jobs)
+                                                task.impl/reset-errored-triggers!           (record :reset-errored)
                                                 task.impl/set-unreadable-triggers-to-error! (record :set-unreadable)
-                                                task.impl/init-tasks!                      (constantly nil)
-                                                job-factory/add-to-scheduler               (constantly nil)]
+                                                task.impl/init-tasks!                       (constantly nil)
+                                                job-factory/add-to-scheduler                (constantly nil)]
                       (task/init-scheduler!)
                       (is (= [:delete-jobs :reset-errored :set-unreadable] @calls))))))))
 
