@@ -642,20 +642,6 @@
                                  (when (= mdb/default-worktree-id (mdb/worktree-id))
                                    (throw (ex-info "default worktree failed" {})))))))
         (is (some #{worktree-id} @scopes))))))
-||||||| parent of bea3de66b93c (Read Quartz job data alike with the queue-affinity delegates)
-(deftest rescheduled-trigger-keeps-worktree-test
-  (mt/with-temp-scheduler!
-    (task/add-job! (scope-job))
-    (mdb/with-worktree-scope {:type :worktree :worktree-id 42}
-      (task/add-trigger! (hourly-scope-trigger)))
-    (testing "trigger rescheduled from default worktree keeps worktree of trigger it replaces"
-      (task/reschedule-trigger! (hourly-scope-trigger))
-      (is (= 42 (trigger-worktree-id))))
-    (testing "trigger rescheduled from another worktree takes that worktree"
-      (mdb/with-worktree-scope {:type :worktree :worktree-id 43}
-        (task/reschedule-trigger! (hourly-scope-trigger)))
-      (is (= 43 (trigger-worktree-id))))
-    (task/delete-task! scope-job-key scope-trigger-key)))
 
 (defn- trigger-with-job-data
   "A trigger named `trigger-name` for [[job]] that starts next week, so the scheduler never fires it, holding
