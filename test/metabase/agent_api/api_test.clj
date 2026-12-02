@@ -2466,7 +2466,7 @@
                          :user_id   (mt/user->id :crowberto)
                          :client_id client-id
                          :scope     (vec (mcp/v2-scopes))
-                         :expiry    (+ (System/currentTimeMillis) 3600000)})
+                         :expiry    (+ (u/now-epoch-ms) 3600000)})
             (is (= 403 (:status (client/client-full-response
                                  :post "agent/v1/read-resource"
                                  {:request-options {:headers {"authorization" (str "Bearer " token)}}}
@@ -2487,7 +2487,7 @@
                                       :user_id   (mt/user->id :crowberto)
                                       :client_id client-id
                                       :scope     (vec (mcp/v2-scopes))
-                                      :expiry    (+ (System/currentTimeMillis) 3600000)})
+                                      :expiry    (+ (u/now-epoch-ms) 3600000)})
                 response (client/client-full-response
                           :get (str "user/" (mt/user->id :crowberto))
                           {:request-options {:headers {"authorization" (str "Bearer " token)}}})]
