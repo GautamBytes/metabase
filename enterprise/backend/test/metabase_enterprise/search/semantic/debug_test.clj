@@ -20,7 +20,8 @@
     (mt/as-admin
       (semantic.tu/with-test-db! {:mode :mock-indexed}
         (let [card-id (t2/select-one-pk :model/Card :name "Dog Training Guide")
-              all     {:models ["card" "dashboard" "table"] :archived? false}]
+              all     {:models    ["card" "dashboard" "table"]
+                       :archived? false}]
           (testing "a matching query is a candidate"
             (is (=? {:type :candidate}
                     (diagnose-row! (assoc all :search-string "puppy") "card" card-id))))
@@ -29,7 +30,8 @@
                     (diagnose-row! (assoc all :search-string "zzzznomatchzzz") "card" card-id))))
           (testing "excluded by a structural filter, attributed to the specific filter"
             (is (=? {:type :filtered :details {:excluded-by :models}}
-                    (diagnose-row! {:models ["dashboard"] :search-string "puppy"} "card" card-id))))
+                    (diagnose-row! {:models        ["dashboard"]
+                                    :search-string "puppy"} "card" card-id))))
           (testing "absent from the index is missing-from-index"
             (is (=? {:type :missing-from-index}
                     (diagnose-row! (assoc all :search-string "puppy") "card" Integer/MAX_VALUE)))))))))
@@ -45,4 +47,5 @@
             (mt/with-test-user :rasta
               ;; :models ["dashboard"] would also exclude this card structurally; permission denial must win.
               (is (=? {:type :filtered :details {:excluded-by :permissions}}
-                      (diagnose-row! {:models ["dashboard"] :search-string "puppy"} "card" card-id))))))))))
+                      (diagnose-row! {:models        ["dashboard"]
+                                      :search-string "puppy"} "card" card-id))))))))))

@@ -271,7 +271,8 @@
                        d])              ; middling text match, no other signal
            (->> labeled-results
                 vals
-                (map #(scoring/score-and-result % {:search-string search-string :search-native-query nil}))
+                (map #(scoring/score-and-result % {:search-string       search-string
+                                                   :search-native-query nil}))
                 (sort-by :score)
                 reverse
                 (map :result)
@@ -286,7 +287,8 @@
     (is (= (map :name [b c a])
            (->> labeled-results
                 vals
-                (map #(scoring/score-and-result % {:search-string search-string :search-native-query nil}))
+                (map #(scoring/score-and-result % {:search-string       search-string
+                                                   :search-native-query nil}))
                 (sort-by :score)
                 reverse
                 (map :result)
@@ -299,7 +301,8 @@
                                   [{:weight 100 :score 0 :name "Some score type"}
                                    {:weight 100 :score 0 :name "Some other score type"}])]
       (is (= 0 (:score (scoring/score-and-result {:name "racing yo" :model "card"}
-                                                 {:search-string "" :search-native-query nil})))))))
+                                                 {:search-string       ""
+                                                  :search-native-query nil})))))))
 
 (deftest ^:parallel force-weight-test
   (is (= [{:weight 10}]
