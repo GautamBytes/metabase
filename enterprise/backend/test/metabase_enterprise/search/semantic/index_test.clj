@@ -828,7 +828,7 @@
                                                          semantic.tu/mock-index
                                                          {:search-string          "puppy"
                                                           :context                context
-                                                          :vector-search-strategy :brute-force})
+                                                          :vector-search {:strategy :brute-force}})
                              :results
                              (map :id)))]
             (semantic.tu/upsert-index!
