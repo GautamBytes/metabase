@@ -40,6 +40,7 @@ const MODEL_ICONS: Record<RemoteSyncItemModel, IconName> = {
   fieldusersettings: "field",
   glossary: "glossary",
   measure: "sum",
+  measuretest: "list",
   nativequerysnippet: "snippet",
   pythonlibrary: "code_block",
   segment: "segment",
@@ -88,6 +89,8 @@ export function getItemCollections(
       return getCollectionPath(item.data?.table?.collection);
     case "segmenttest":
       return getCollectionPath(item.data?.segment?.table?.collection);
+    case "measuretest":
+      return getCollectionPath(item.data?.measure?.table?.collection);
     case "fieldusersettings":
     case "dimension":
       return getCollectionPath(item.data?.field?.table?.collection);
@@ -120,6 +123,8 @@ export function getItemTable(
       return item.data?.table ?? null;
     case "segmenttest":
       return item.data?.segment?.table ?? null;
+    case "measuretest":
+      return item.data?.measure?.table ?? null;
     case "fieldusersettings":
     case "dimension":
       return item.data?.field?.table ?? null;
@@ -155,6 +160,7 @@ export function getItemSection(
     case "segment":
     case "segmenttest":
     case "measure":
+    case "measuretest":
       return { ...DATA_SECTION, name: t`Data` };
     case "transform":
     case "transformtag":
@@ -238,6 +244,7 @@ export function getItemUrl(item: RemoteSyncItemOrDirtyItem): string | null {
         : null;
     case "cardtest":
     case "segmenttest":
+    case "measuretest":
       return null;
     case "action":
       return item.data?.model_id != null

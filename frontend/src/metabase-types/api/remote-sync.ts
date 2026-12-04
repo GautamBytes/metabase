@@ -3,7 +3,12 @@ import type { Card } from "./card";
 import type { Collection, RegularCollectionId } from "./collection";
 import type { Dashboard } from "./dashboard";
 import type { DataApp } from "./data-app";
-import type { CardTest, SegmentTest, TransformTest } from "./data-test";
+import type {
+  CardTest,
+  MeasureTest,
+  SegmentTest,
+  TransformTest,
+} from "./data-test";
 import type { Document } from "./document";
 import type { FieldDimension, FieldUserSettings } from "./field";
 import type { GlossaryItem } from "./glossary";
@@ -69,6 +74,11 @@ export type RemoteSyncMeasureData = Pick<
   "id" | "name" | "table_id" | "table"
 >;
 
+export type RemoteSyncMeasureTestData = Pick<
+  MeasureTest,
+  "id" | "name" | "measure_id" | "measure"
+>;
+
 export type RemoteSyncNativeQuerySnippetData = Pick<
   NativeQuerySnippet,
   "id" | "name" | "collection_id" | "collection"
@@ -122,6 +132,7 @@ type RemoteSyncItemDataByModel = {
   fieldusersettings: RemoteSyncFieldUserSettingsData;
   glossary: RemoteSyncGlossaryData;
   measure: RemoteSyncMeasureData;
+  measuretest: RemoteSyncMeasureTestData;
   nativequerysnippet: RemoteSyncNativeQuerySnippetData;
   pythonlibrary: RemoteSyncPythonLibraryData;
   segment: RemoteSyncSegmentData;

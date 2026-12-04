@@ -438,6 +438,7 @@
                     :model/Database
                     :model/Document
                     :model/Glossary
+                    :model/MeasureTest
                     :model/Notification
                     :model/NotificationHandler
                     :model/PermissionsGroup
@@ -1686,6 +1687,7 @@
            models
            premium-features
            queries
+           query-permissions
            remote-sync
            replacement
            revisions
@@ -2717,6 +2719,7 @@
                     :model/DashboardCardSeries
                     :model/Document
                     :model/Measure
+                    :model/MeasureTest
                     :model/ParameterCard
                     :model/Segment
                     :model/SegmentTest
@@ -4317,6 +4320,7 @@
    :api #{metabase-enterprise.data-testing.api
           metabase-enterprise.data-testing.card-api
           metabase-enterprise.data-testing.init
+          metabase-enterprise.data-testing.measure-api
           metabase-enterprise.data-testing.run-api
           metabase-enterprise.data-testing.schema
           metabase-enterprise.data-testing.segment-api
@@ -4331,6 +4335,7 @@
            lib.be
            lib.metadata
            lib.schema
+           measures.schema
            model-persistence
            models
            premium-features
@@ -4351,6 +4356,7 @@
            util}
    :model-exports #{:model/CardTest
                     :model/DataTestRun
+                    :model/MeasureTest
                     :model/SegmentTest
                     :model/TransformTest}
    :model-imports #{:model/Card
@@ -4358,6 +4364,7 @@
                     :model/Dashboard
                     :model/Database
                     :model/Document
+                    :model/Measure
                     :model/Segment
                     :model/Table
                     :model/Transform

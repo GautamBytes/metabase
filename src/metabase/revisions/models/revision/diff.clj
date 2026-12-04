@@ -50,7 +50,8 @@
   "The model of the subject of a data test, by the key that holds the subject's id."
   {:transform_id :model/Transform
    :card_id      :model/Card
-   :segment_id   :model/Segment})
+   :segment_id   :model/Segment
+   :measure_id   :model/Measure})
 
 (defn- match-2 [k v1 v2 identifier names]
   (match/match-one [k v1 v2]
@@ -169,7 +170,8 @@
     "Transform"     (deferred-tru "Transform")
     "TransformTest" (deferred-tru "Transform test")
     "CardTest"      (deferred-tru "Card test")
-    "SegmentTest"   (deferred-tru "Segment test")))
+    "SegmentTest"   (deferred-tru "Segment test")
+    "MeasureTest"   (deferred-tru "Measure test")))
 
 (defn diff-strings*
   "Create a seq of string describing how `o1` is different from `o2`, naming Collections and Dashboards from `names`.

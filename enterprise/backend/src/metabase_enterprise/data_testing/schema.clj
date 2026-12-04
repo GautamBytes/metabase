@@ -209,8 +209,8 @@
     #(or (not (string? %)) (mr/validate ::now (->offset-date-time %)))]])
 
 (def ^:private subject-keys-with-now
-  "The subject keys of the test types that have `now`. The `segment_test` table has no `now` column."
-  #{:card_id :transform_id})
+  "The subject keys of the test types that have `now`: those whose table has a `now` column."
+  #{:card_id :transform_id :measure_id})
 
 (defn- with-now
   "`map-schema`, a closed map schema of a test of the subject under `subject-key`, with an optional `now` entry of
@@ -287,6 +287,10 @@
   "A saved segment test."
   (saved-test :segment_id ::lib.schema.id/segment :segment :metabase.segments.schema/segment))
 
+(mr/def ::measure-test
+  "A saved measure test."
+  (saved-test :measure_id ::lib.schema.id/measure :measure :metabase.measures.schema/measure))
+
 (defn- without-now
   "`snapshot`, a snapshot of a saved test, with a nil `:now` when it has none: a Revision written before tests had `now`
   has none, and the test then read the real clock."
@@ -305,6 +309,10 @@
 (mr/def ::segment-test.revision
   "A segment test as a Revision stores it: its tracked columns."
   (test-update :segment_id ::lib.schema.id/segment))
+
+(mr/def ::measure-test.revision
+  "A measure test as a Revision stores it: its tracked columns."
+  [:schema {:decode/normalize without-now} (test-update :measure_id ::lib.schema.id/measure)])
 
 (def ^:private row-now
   "The `now` of a row a write takes, as an import reads it, before the column transform normalizes it: a moment or its
@@ -357,17 +365,25 @@
   "What creating a segment test takes."
   (write-create :segment_id ::lib.schema.id/segment))
 
+(mr/def ::measure-test.update
+  "What an update of a measure test takes: its `:id` and the columns to change."
+  (write-update :measure_id ::lib.schema.id/measure))
+
+(mr/def ::measure-test.create
+  "What creating a measure test takes."
+  (write-create :measure_id ::lib.schema.id/measure))
+
 (mr/def ::saved-test.create
   "What creating a saved test of any subject type takes."
-  [:or ::transform-test.create ::card-test.create ::segment-test.create])
+  [:or ::transform-test.create ::card-test.create ::segment-test.create ::measure-test.create])
 
 (mr/def ::saved-test.update
   "What an update of a saved test of any subject type takes."
-  [:or ::transform-test.update ::card-test.update ::segment-test.update])
+  [:or ::transform-test.update ::card-test.update ::segment-test.update ::measure-test.update])
 
 (mr/def ::saved-test
   "A saved test of any subject type."
-  [:or ::transform-test ::card-test ::segment-test])
+  [:or ::transform-test ::card-test ::segment-test ::measure-test])
 
 (mr/def ::run-status
   "The persisted lifecycle state of a test run."
@@ -377,7 +393,7 @@
 (mr/def ::test-type
   "The kind of test a run ran. It selects the table that `test_id` points into."
   [:enum {:decode/normalize lib.schema.common/normalize-keyword}
-   :transform :card :segment])
+   :transform :card :segment :measure])
 
 (mr/def ::data-test-run
   "A persisted execution of a test of any type. Deleting the test through its model sets `:test_id` to nil. A delete
@@ -442,6 +458,13 @@
   "A segment test as the read endpoints return it, with its newest run."
   [:merge
    ::segment-test
+   [:map {:closed true}
+    [:last_run [:maybe ::data-test-run]]]])
+
+(mr/def ::measure-test.response
+  "A measure test as the read endpoints return it, with its newest run."
+  [:merge
+   ::measure-test
    [:map {:closed true}
     [:last_run [:maybe ::data-test-run]]]])
 
@@ -717,3 +740,7 @@
 (mr/def ::external-segment-test
   "A SegmentTest as serialization writes it, with references in place of ids."
   (external-test ::segment-test :segment_id))
+
+(mr/def ::external-measure-test
+  "A MeasureTest as serialization writes it, with references in place of ids."
+  (external-test ::measure-test :measure_id))

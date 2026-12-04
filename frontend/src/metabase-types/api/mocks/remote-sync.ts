@@ -22,6 +22,7 @@ import type {
   RemoteSyncItemData,
   RemoteSyncItemModel,
   RemoteSyncMeasureData,
+  RemoteSyncMeasureTestData,
   RemoteSyncMergeSummary,
   RemoteSyncNativeQuerySnippetData,
   RemoteSyncPulledOutcome,
@@ -126,6 +127,12 @@ export function createMockRemoteSyncMeasureData(
   opts?: Partial<RemoteSyncMeasureData>,
 ): RemoteSyncMeasureData {
   return { id: 1, name: "Measure", table_id: 1, ...opts };
+}
+
+export function createMockRemoteSyncMeasureTestData(
+  opts?: Partial<RemoteSyncMeasureTestData>,
+): RemoteSyncMeasureTestData {
+  return { id: 1, name: "Measure test", measure_id: 1, ...opts };
 }
 
 export function createMockRemoteSyncNativeQuerySnippetData(

@@ -10,6 +10,7 @@
    [metabase.lib.schema :as lib.schema]
    [metabase.lib.schema.id :as lib.schema.id]
    [metabase.lib.schema.metadata :as lib.schema.metadata]
+   [metabase.measures.schema :as measures.schema]
    [metabase.model-persistence.core :as model-persistence]
    [metabase.queries.schema :as queries.schema]
    [metabase.query-processor.compile :as qp.compile]
@@ -25,7 +26,7 @@
 
 (mr/def ::subject-type
   "The kinds of entity a test can run."
-  [:enum :transform :card :segment])
+  [:enum :transform :card :segment :measure])
 
 (mr/def ::card
   "A saved Card a test can run, with its MBQL 5 query."
@@ -44,9 +45,17 @@
     [:name       :string]
     [:definition ::lib.schema/query]]])
 
+(mr/def ::measure
+  "A saved Measure a test can run, with its MBQL 5 definition."
+  [:merge
+   ::measures.schema/measure
+   [:map {:closed true}
+    [:name       :string]
+    [:definition ::lib.schema/query]]])
+
 (mr/def ::subject
   "An entity a test can run, of one of the [[::subject-type]]s."
-  [:or ::transforms.schema/transform ::card ::segment])
+  [:or ::transforms.schema/transform ::card ::segment ::measure])
 
 (mr/def ::subject-plan
   "What a run needs from its subject: the database it runs on, its query compiled to SQL before any temp-table rewrite,
@@ -83,6 +92,7 @@
                                    (case subject-type
                                      :card    (tru "The card is archived. Restore it to test it.")
                                      :segment (tru "The segment is archived. Restore it to test it.")
+                                     :measure (tru "The measure is archived. Restore it to test it.")
                                      (tru "The subject of this test is archived. Restore it to test it."))
                                    {}))))
 
